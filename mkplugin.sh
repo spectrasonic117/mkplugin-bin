@@ -204,7 +204,7 @@ else
     # Select Minecraft Version
     echo "${YELLOW}Select Minecraft Version: ${RESET}"
     echo
-    options=("1.20.1" "1.20.4" "1.21.1" "1.21.4" "1.21.8" "1.21.10" "1.21.11" "26.1.2" "26.2")
+    options=("1.20.1" "1.20.4" "1.21.1" "1.21.4" "1.21.8" "1.21.10" "1.21.11" "26.1.2" "26.2" "26.3")
     select_option "${options[@]}"
     choice=$?
     PAPERAPI_VERSION="${options[$choice]}"
@@ -246,10 +246,18 @@ case "$PAPERAPI_VERSION" in
 esac
 fi
 
+# Gradle Projects Config
+if [ "$COMPILER" != "maven" ]; then
+    if ! command -v gradle >/dev/null 2>&1; then
+        echo "${RED}Gradle not found in PATH.${RESET} Install Gradle to build the generated project."
+        exit 1
+    fi
+fi
+
 # Maven Project Config
 if [ "$COMPILER" == "maven" ]; then
     echo "${RED}Maven Selected${RESET}"
-    git clone git@github.com:spectrasonic117/mkplugin.git -q "$PWD/$PROJECT_NAME" --depth=1 --branch maven
+    cp -a "$TEMPLATES_DIR/maven/." "$PWD/$PROJECT_NAME"
     cd "$PWD/$PROJECT_NAME"
     cp "$TEMPLATES_DIR/pom-template.xml" pom.xml
     sed -i '' "s|\${AUTHOR}|$AUTHOR|g" pom.xml
@@ -268,7 +276,7 @@ if [ "$COMPILER" == "maven" ]; then
 # Gradle Project Config
 elif [ "$COMPILER" == "gradle" ]; then
     echo "${CYAN}Gradle Selected${RESET}"
-    git clone git@github.com:spectrasonic117/mkplugin.git -q "$PWD/$PROJECT_NAME" --depth=1 --branch gradle
+    cp -a "$TEMPLATES_DIR/gradle/." "$PWD/$PROJECT_NAME"
     cd "$PWD/$PROJECT_NAME"
 
     # gradle.properties
@@ -313,7 +321,7 @@ Minimessage=$MINIMESSAGE_VERSION" > gradle.properties
 
 elif [ "$COMPILER" == "velocity" ]; then
     echo "${CYAN}Velocity (Gradle) Selected${RESET}"
-    git clone git@github.com:spectrasonic117/mkplugin.git -q "$PWD/$PROJECT_NAME" --depth=1 --branch gradle
+    cp -a "$TEMPLATES_DIR/gradle/." "$PWD/$PROJECT_NAME"
     cd "$PWD/$PROJECT_NAME"
     rm -rf src
     mkdir -p "src/main/java/com/${AUTHOR}/${PROJECT_NAME}" src/main/resources

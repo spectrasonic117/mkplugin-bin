@@ -9,11 +9,13 @@ A Minecraft **Velocity proxy plugin** (Velocity API), built with Gradle 9.x and 
 ## Commands
 
 ```bash
-./gradlew build  # Compile and package the plugin JAR
-./gradlew clean  # Remove build outputs
+gradle build  # Compile and package the plugin JAR
+gradle clean  # Remove build outputs
 ```
 
-There is no test suite; `./gradlew test` runs nothing. There are no lint or Checkstyle tasks.
+This project has no Gradle wrapper; it uses the Gradle installed on the machine (`gradle` must be on `PATH`).
+
+There is no test suite; `gradle test` runs nothing. There are no lint or Checkstyle tasks.
 
 **The plugin JAR is written to `out/` (for example, `out/${PROJECT_NAME}-1.0.0.jar`), not `build/libs/`.** `build.gradle` redirects all `Jar` tasks there through `destinationDirectory`. To install it for testing, place the JAR in a Velocity proxy's `plugins/` directory and restart the proxy.
 

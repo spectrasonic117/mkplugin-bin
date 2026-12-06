@@ -244,6 +244,7 @@ def main():
             "1.21.11",
             "26.1.2",
             "26.2",
+            "26.3",
         ]
         mc_choice = select_option(mc_options)
         paperapi_version = mc_options[mc_choice]
@@ -277,15 +278,21 @@ def main():
     opt_dir = os.getenv("OPTDIR", "/opt")
     templates_dir = Path(opt_dir) / "mkplugin" / "templates"
 
+    if compiler != "maven" and shutil.which("gradle") is None:
+        print(
+            f"{RED}Gradle not found in PATH.{RESET} Install Gradle to build the generated project."
+        )
+        sys.exit(1)
+
     # Work within the newly created project directory
     project_path = Path.cwd() / project_name
 
     # --- Project creation -------------------------------------------------
     if compiler == "maven":
         print(f"{RED}Maven Selected{RESET}")
-        # Clone the Maven branch of the template repo
-        run_cmd(
-            f"git clone git@github.com:spectrasonic117/mkplugin.git -q {project_path} --depth=1 --branch maven"
+        # Copy the vendored Maven skeleton from the local templates dir
+        shutil.copytree(
+            templates_dir / "maven", project_path, dirs_exist_ok=True
         )
         # Copy pom.xml template and replace placeholders
         pom_src = templates_dir / "pom-template.xml"
@@ -307,8 +314,8 @@ def main():
         replace_placeholders(pom_dest, mapping)
     elif compiler == "gradle":
         print(f"{CYAN}Gradle Selected{RESET}")
-        run_cmd(
-            f"git clone git@github.com:spectrasonic117/mkplugin.git -q {project_path} --depth=1 --branch gradle"
+        shutil.copytree(
+            templates_dir / "gradle", project_path, dirs_exist_ok=True
         )
         # Create gradle.properties file
         gradle_props = f"""org.gradle.caching=true
@@ -345,8 +352,8 @@ Minimessage={minimessage_version}
         )
     elif compiler == "velocity":
         print(f"{CYAN}Velocity (Gradle) Selected{RESET}")
-        run_cmd(
-            f"git clone git@github.com:spectrasonic117/mkplugin.git -q {project_path} --depth=1 --branch gradle"
+        shutil.copytree(
+            templates_dir / "gradle", project_path, dirs_exist_ok=True
         )
         shutil.rmtree(project_path / "src", ignore_errors=True)
         (project_path / "src/main/java/com" / AUTHOR / project_name).mkdir(

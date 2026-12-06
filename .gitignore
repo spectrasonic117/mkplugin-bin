@@ -31,3 +31,7 @@ Temporary Items
 # iCloud generated files
 *.icloud
 
+
+### Python ###
+__pycache__/
+*.py[cod]
