@@ -137,6 +137,16 @@ JAVA_DIR="${BASE_DIR}/java/com/${AUTHOR}/${PROJECT_NAME}"
 TEMPLATES_DIR="/opt/mkplugin/templates"
 SKILLS_DIR="/opt/mkplugin/skills"
 
+# Resolve templates: installed location, else the copy shipped next to this script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -d "$TEMPLATES_DIR" ] && [ -d "$SCRIPT_DIR/templates" ]; then
+    TEMPLATES_DIR="$SCRIPT_DIR/templates"
+fi
+if [ ! -d "$TEMPLATES_DIR/maven" ] || [ ! -d "$TEMPLATES_DIR/gradle" ]; then
+    echo "${RED}Templates not found at $TEMPLATES_DIR.${RESET} Run 'make install' or run this script from the repository."
+    exit 1
+fi
+
 # Parse arguments
 if [ $# -eq 0 ]; then
     # No args, prompt for both

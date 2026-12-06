@@ -277,6 +277,17 @@ def main():
     # Template directory – default mirrors the original install location.
     opt_dir = os.getenv("OPTDIR", "/opt")
     templates_dir = Path(opt_dir) / "mkplugin" / "templates"
+    if not templates_dir.is_dir():
+        repo_templates = Path(__file__).resolve().parent.parent / "templates"
+        if repo_templates.is_dir():
+            templates_dir = repo_templates
+    if not (templates_dir / "maven").is_dir() or not (
+        templates_dir / "gradle"
+    ).is_dir():
+        print(
+            f"{RED}Templates not found at {templates_dir}.{RESET} Run 'make install' or run this script from the repository."
+        )
+        sys.exit(1)
 
     if compiler != "maven" and shutil.which("gradle") is None:
         print(
