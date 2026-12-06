@@ -59,9 +59,7 @@ public class ItemBuilder {
 
     public ItemBuilder addEnchantment(String enchantmentName, int level) {
         String normalized = enchantmentName.toUpperCase().toLowerCase();
-        Enchantment enchantment = RegistryAccess.registryAccess()
-                .getRegistry(RegistryKey.ENCHANTMENT)
-                .get(NamespacedKey.minecraft(normalized));
+        Enchantment enchantment = Enchantment.getByKey(NamespacedKey.minecraft(normalized));
         if (enchantment == null) {
             throw new IllegalArgumentException("Invalid enchantment name: " + enchantmentName);
         }
