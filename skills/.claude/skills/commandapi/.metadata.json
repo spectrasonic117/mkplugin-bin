@@ -1,0 +1,4 @@
+{
+  "name": "CommandAPI",
+  "description": "Framework moderno para crear comandos en plugins de Minecraft Java (Spigot/Paper)."
+}
