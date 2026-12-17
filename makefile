@@ -1,33 +1,17 @@
-PREFIX ?= /usr/local
-OPTDIR ?= /opt
+PREFIX ?= $(HOME)/.local
 
 BIN = mkplugin
 BINDIR = $(PREFIX)/bin
-DATDIR = $(OPTDIR)/$(BIN)
+DATDIR = $(PREFIX)/libexec/$(BIN)
 
-# all: build install
-	# not need to buiild
-
-
-# sudo make install
+.PHONY: install uninstall
 install:
-	mkdir -p $(DATDIR)
-	mkdir -p $(BINDIR)
+	mkdir -p "$(BINDIR)" "$(DATDIR)"
+	cp -R ./templates ./skills "$(DATDIR)/"
+	install -m 755 "./$(BIN).sh" "$(DATDIR)/$(BIN).sh"
+	install -m 755 "./$(BIN)" "$(BINDIR)/$(BIN)"
+	@printf 'Instalado: %s\n' "$(BINDIR)/$(BIN)"
 
-	cp ./$(BIN) $(BINDIR)/$(BIN)
-	cp ./$(BIN).sh $(DATDIR)/$(BIN).sh
-# 	cp ./py/mkplugin.py $(DATDIR)/mkplugin.py
-
-	cp -r ./templates $(DATDIR)
-	cp -r ./skills $(DATDIR)
-
-	chmod +x $(BINDIR)/$(BIN)
-	chmod +x $(DATDIR)/$(BIN).sh
-# 	chmod +x $(DATDIR)/mkplugin.py
-
-	echo "Done"
-
-# sudo make uninstall
 uninstall:
-	rm $(BINDIR)/$(BIN)
-	rm -rf $(DATDIR)
+	rm -f "$(BINDIR)/$(BIN)"
+	rm -rf "$(DATDIR)"
